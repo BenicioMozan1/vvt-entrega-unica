@@ -1,0 +1,67 @@
+name: testes
+
+# As três suítes a cada push e pull request (extra "Pipeline de CI/CD").
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UI_TIMEOUT_MS: "120000"
+    steps:
+      - name: Repositório dos testes
+        uses: actions/checkout@v4
+
+      # O MyoHub no commit testado. O repositório dele é privado: o segredo MYOHUB_TOKEN guarda um
+      # token de leitura (README, "Pipeline de CI"). Sem o segredo, usa o token padrão.
+      - name: MyoHub (commit 715b54e)
+        uses: actions/checkout@v4
+        with:
+          repository: DaviAssuncaoPinheiro/tcc
+          ref: 715b54edb0f1aa98ef2821a1fac26e172f73176a
+          path: myohub
+          token: ${{ secrets.MYOHUB_TOKEN || github.token }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: myohub/mobile/package-lock.json
+
+      - name: Dependências
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt -e ./myohub
+          .venv/bin/python -m playwright install --with-deps chromium
+          (cd myohub/mobile && npm ci --no-audit --no-fund)
+
+      - name: Suíte de unidade (com cobertura)
+        run: bash scripts/testar.sh unidade
+
+      - name: Subir o MyoHub (API em modo demo e app web)
+        run: bash scripts/subir_myohub.sh
+
+      - name: Suíte de API
+        run: bash scripts/testar.sh api
+
+      - name: Suíte de UI
+        run: bash scripts/testar.sh ui
+
+      - name: Relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios
+          path: relatorios/

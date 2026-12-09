@@ -1,0 +1,16 @@
+# Cópia local do MyoHub (vem do repositório do autor; não é versionada aqui)
+myohub/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+mutants/
+relatorios/
+_tmp/
+.venv-mutacao/
+mutacao/src/
+mutacao/tests/
+mutacao/mutants/
+.ruff_cache/

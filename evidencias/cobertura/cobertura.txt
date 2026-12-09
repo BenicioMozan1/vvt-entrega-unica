@@ -1,0 +1,8 @@
+Name                                                     Stmts   Miss  Cover
+----------------------------------------------------------------------------
+treino/api/erros.py                 45      8    82%
+treino/domain/ajuste_diario.py     203      7    97%
+treino/domain/limites.py            38      0   100%
+treino/domain/politica.py           18      0   100%
+----------------------------------------------------------------------------
+TOTAL                                                      304     15    95%
